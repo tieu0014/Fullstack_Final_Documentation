@@ -10,3 +10,15 @@ docker tag service:latest <your-dockerhub-username>/service:latest
 ```
 docker push <your-dockerhub-username>/service:latest
 ```
+```
+kubectl apply -f aps-all-in-one.yaml
+```
+```
+kubectl delete -f aps-all-in-one.yaml
+```
+```
+kubectl get pods
+```
+```
+kubectl get services
+```
