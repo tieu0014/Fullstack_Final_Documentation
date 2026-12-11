@@ -11,6 +11,12 @@ docker tag service:latest <your-dockerhub-username>/service:latest
 docker push <your-dockerhub-username>/service:latest
 ```
 ```
+kubectl apply -f config-maps.yaml
+```
+```
+kubectl get configmap rabbitmq-enabled-plugins
+```
+```
 kubectl apply -f aps-all-in-one.yaml
 ```
 ```
