@@ -5,7 +5,7 @@
 - **Course:** CST8915 - Fall 2026
 
 # Demo Video
-- **Video Demo:** [https://youtu.be/vFYHlaLa8MA]
+- **Video Demo:** [https://youtu.be/a5eIaF1zb-M]
 
 # Links to Services
 | Service                         | Link                                                         | Description                         |
