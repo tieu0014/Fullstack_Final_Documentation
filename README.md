@@ -21,7 +21,34 @@
 ![architecture](assets/BestBuy_Architecture.png)
 
 # Design
-All services in the table above are modified from the following table
+Services are designed to work with different types with depending deployment files. In order service one implementation was complete for RabbitMQ but not Azure Service Bus. Makeline service it was able to interact with RabbitMQ or Azure Service Bus without any changes. This allows different functionalities of the entire application to be replaced with micro services. In the architecture above Azure Service Bus and Mongo DB were previously Kubernetes pods. These changes can be done because the application was designed to be loosely coupled using queues instead of having to wait for an entire order to be processed immediately by makeline service. It also means we can have multiple instances running of order service or makeline service and replace them while the application is still running. As long as the queue is up the order will be placed and processed by a makeline service that may currently be down<br>
+
+Each service can be run on different machines in different locations, such as in Mexico and Canada. This is because they communicate with REST APIs sending data with HTTP requests. This is why we were are able to run Kubernetes and Azure services together.<br>
+
+Also in the architecture above we can see that services were removed without impacting the application as a whole. Because each service was designed to not rely on another.
+
+A separate demonstration for click analytics is shown, but is not implemented in this deployment. Using a service similar to this will allow managers to see which products are being clicked a lot, but maybe not actually being ordered. This will allow them to adjust prices.
+## Azure Service Bus
+To replace RabbitMQ this was the most similar Azure service. They communicate with a publish/subscribe model allowing order service to sent orders to the Azure service bus and have Makeline service complete these orders whenever an employee is able to process it. This also allows multiple instances of Makeline service to process orders removing the bottleneck of a single employee. Depending on how slowly these orders are processed we could use a storage, but considering this is meant for Best Buy we can assume orders will be processed almost instantly.
+
+## Cosmos DB for Mongo DB
+The service was designed for use with Cosmos DB nosql API as well. To preserve the flow of data and to allow easier migration of data we used the Mongo DB API.
+<br>
+
+# Pricing
+As seen in the video using Azure Pricing Calculator we can estimate the cost of using this service and scale the estimate in real time. To process 10 000 orders per month our setup would likely be sufficient. Using Azure pricing calculator with better settings we can estimate it will be well under $500 a month with support.
+<img width="1237" height="555" alt="image" src="https://github.com/user-attachments/assets/a5c07742-a966-4762-a61b-8a41b8cdc87a" />
+<img width="1308" height="1195" alt="image" src="https://github.com/user-attachments/assets/ae53c0f1-cc73-404d-bf93-aebaa65df143" />
+<img width="1282" height="1134" alt="image" src="https://github.com/user-attachments/assets/3a0ec6a6-f72f-4e4a-baac-4718c7709910" />
+<img width="1244" height="139" alt="image" src="https://github.com/user-attachments/assets/09cbe281-1bb1-4a87-8eb5-9287c6de5f35" />
+
+# Deployment
+Services can be deployed to Kubernetes cluster with `all-in-one.yaml` in Deployment_Files
+Must create Azure Services from architecture with environment variables from `all-in-one.yaml`. Fill out any secrets from created services in `secrets.yaml` file in the formate of `example_secret.yaml`.
+
+# Code Used & Changed
+
+All services in the table above are used or modified from the following table
 | Service | Description | Github Repo | Docker Image |
 | --- | --- | --- | --- |
 | `store-front` | Web app for customers to place orders (Vue.js) | [store-front-L8](https://github.com/ramymohamed10/store-front-L8) | [ramymohamed/store-front:lab8](https://hub.docker.com/r/ramymohamed/store-front/tags?name=lab8) |
@@ -78,8 +105,8 @@ Added `const { AzureNamedKeyCredential } = require("@azure/core-auth")` for auth
 }
 ```
 ### Makeline Service
+Changes in `mongodb.go`
 Added `"net/url"` for:<br>
-Added
 ```
 insecure := false
 		if u, err := url.Parse(mongoUri); err == nil {
@@ -108,9 +135,3 @@ to
 ```
 to connect to the Cosmos DB for Mongo DB database.
 ### Product Service (unchanged)
-
-# Pricing
-
-# Deployment
-
-# Code Used & Changed
