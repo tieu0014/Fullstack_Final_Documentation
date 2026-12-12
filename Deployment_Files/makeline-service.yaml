@@ -1,0 +1,100 @@
+# Deployment for Makeline Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: makeline-service
+spec:
+  replicas: 1 # Single replica
+  selector:
+    matchLabels:
+      app: makeline-service
+  template:
+    metadata:
+      labels:
+        app: makeline-service
+    spec:
+      nodeSelector:
+        "kubernetes.io/os": linux
+      containers:
+        - name: makeline-service
+          image: tieu0014/fullstack-final-makeline-service:latest # Custom Makeline service image
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3001 # Makeline service listens on this port
+          env: # Environment variables for configuration
+            - name: ORDER_QUEUE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-db-secrets
+                  key: ORDER_QUEUE_URI # Service Bus connection string
+            - name: ORDER_QUEUE_USERNAME
+              value: "listener"
+            - name: ORDER_QUEUE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-db-secrets
+                  key: ORDER_QUEUE_PASSWORD
+            - name: ORDER_QUEUE_NAME
+              value: "orders"
+            - name: ORDER_DB_API
+              value: "mongodb"
+            - name: ORDER_DB_NAME
+              value: "orderdb" # Database name
+            - name: ORDER_DB_COLLECTION_NAME
+              value: "orders" # Collection name
+            - name: ORDER_DB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-db-secrets
+                  key: ORDER_DB_URI # Connection String
+            - name: ORDER_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-db-secrets
+                  key: ORDER_DB_USERNAME 
+            - name: ORDER_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-db-secrets
+                  key: ORDER_DB_PASSWORD
+          resources: # Resource requests and limits
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          startupProbe: # Initial health check
+            httpGet:
+              path: /health
+              port: 3001
+            failureThreshold: 10
+            periodSeconds: 5
+          readinessProbe: # Ready status probe
+            httpGet:
+              path: /health
+              port: 3001
+            failureThreshold: 3
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe: # Ongoing health check
+            httpGet:
+              path: /health
+              port: 3001
+            failureThreshold: 5
+            initialDelaySeconds: 3
+            periodSeconds: 3
+---
+# Service for Makeline Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: makeline-service
+spec:
+  type: ClusterIP # Internal cluster service
+  ports:
+    - name: http
+      port: 3001 # Service port
+      targetPort: 3001
+  selector:
+    app: makeline-service
